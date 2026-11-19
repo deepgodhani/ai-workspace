@@ -21,6 +21,11 @@ Two kinds of agent live here:
 - `pipeline-triage/` — triage of any failing scheduled/async job on any
   platform: timeline, root-cause hypothesis, blast radius, proposed fix.
   Diagnosis only, never applies the fix.
+- `warehouse-migration-translator/` — plans and translates a Snowflake
+  and/or Databricks (Spark/dbt) workload onto BigQuery + Dataproc, built
+  around BigQuery Migration Service plus the manual-rewrite patterns it
+  doesn't cover. Planning and dialect-aware translation only — never moves
+  data or runs the cutover.
 
 Each has its own `AGENTS.md` with the full procedure and case pattern. These
 two are deliberately not tied to any project, client, or stack — the target
