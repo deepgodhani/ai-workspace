@@ -11,14 +11,28 @@ the work; the rules here stay on for all of them.
 
 ## Step 1: Activate one target
 
-1. Resolve the smallest owning target (table below). `bin/workspace-context <target>` prints its paths,
-   instruction chain and Git root without loading file contents.
-2. Read every applicable `AGENTS.md` down to the target, then its compact state only: `STATE.md`,
-   `TASKS.md`, `INDEX.md` (a case's `STATUS.md` for agent-case work; a topic's `CONTEXT.md` for research).
-3. Inspect Git state when the target belongs to a repository.
-4. If the target's state names a different next action than the request, say so before starting.
+1. Resolve the smallest owning target (table below). `bin/workspace-context <folder or name>` prints its
+   paths, instruction chain, startup files and Git root without loading contents (it takes a folder or a
+   target name, not a file path). When the request names no target, or the named file or project is not
+   found at the workspace root or in the target the request implies, ask one question and wait; a guessed
+   target is worse than a question. When the file exists but the thing to change is not in it, report that.
+2. Read every applicable `AGENTS.md` down to the target, then the startup files `workspace-context` lists,
+   where present: `.ai/STATE.md`, `.ai/TASKS.md`, `.ai/INDEX.md` for a project; `STATE.md`, `CONTEXT.md`,
+   `GAPS.md` for a research topic. For a file over 20 KB read its top block (START HERE, current objective,
+   exact next action) and search the rest for the request's key words.
+3. **Notes home.** Some repositories keep their live state in a separate notes project (the pointer file
+   `projects/<name>.md` or the repository's `AGENTS.md` says so). Then the repository is where code is read
+   and changed, and the notes project is where state is read and where plans, diagnoses and session notes
+   are written. Read the notes project's state in place of the repository's own state files: it is the
+   newer one.
+4. Inspect Git state when the target belongs to a repository, and say so when the checkout is behind its
+   remote (compare with the refs already fetched; a fetch or pull is the owner's call): reading stale code
+   gives stale answers.
+5. If the target's state names a different next action than the request, or says to wait for the owner,
+   say so before starting.
+6. The target's own rules win wherever they are stricter than this skill or a reference.
 
-Done when you can state: target, write scope, the compact files read, and the Git root.
+Done when you can state: target, write scope, notes home if any, the files read, and the Git root.
 
 | Work | Target |
 |---|---|
@@ -28,16 +42,23 @@ Done when you can state: target, write scope, the compact files read, and the Gi
 | Verified reusable conclusion / unverified candidate | `knowledge/` / `knowledge/inbox/` |
 | Reusable workflow, skill or template | `_shared/` |
 | Local infrastructure | `tools/` |
+| Workspace docs and root files | `docs/` or the root file itself (no Git root; the published copy is produced by `bin/export-oss`) |
 | Disposable cross-context output | `temp-sessions/<name>/` |
 
 New projects, topics and cases come from `bin/new-project`, `bin/new-research`, `bin/new-agent-case`.
 
 ## Step 2: Build the chain
 
-Match the request to a row and take its chain. Trim a step that does not apply; a typo or one-line fix
-needs no chain. A repository that ships its own engineering skill (named in its `AGENTS.md`) goes first in
-any plan, build or review chain. For a request no row fits, pick per step from
+Match the request to a row and take its chain. When two rows fit, the more specific one wins: a migration
+row over an any-target row, a named symptom over a whole-tool audit. Trim a step that does not apply:
+"find out why" stops after the diagnosis, and "+ the domain skill" is dropped when none fits. When a repository
+ships its own engineering skill (named in its `AGENTS.md` or in `references/lifecycle-routing.md`), that
+skill goes first in any plan, build or review chain; a diagnose chain starts without it. For a request no row fits, pick per step from
 `references/lifecycle-routing.md`.
+
+A chain step is a skill (load it), an agent under `agents/` (follow its `AGENTS.md`, one case per run), a
+file under `references/` or `tools/` (read it or run it), or an MCP server. When an MCP server a step needs
+is not connected, say so and use the fallback in the row; with no fallback, stop that step.
 
 **Any target**
 
@@ -65,18 +86,21 @@ any plan, build or review chain. For a request no row fits, pick per step from
 |---|---|
 | Diagnose, audit or assess the whole tool or one part of it | `gcp-migration-tool-diagnosis` (six role passes, 12-area scorecard) → `to-tickets` for the agreed backlog |
 | Assess a source system | `bigquery-migration-metadata-extractor` → `schema-mapping` |
-| Translate SQL, DDL or procedures to BigQuery | `bigquery-migration-sql-translator` (MCP `bqms`) → `tools/migration-qa/sqlcheck.py` → dry-run on MCP `bigquery` |
+| Translate SQL, DDL or procedures to BigQuery | `tools/migration-qa/sqlcheck.py` on the source file (does it parse, what does it read) → `bigquery-migration-sql-translator` (MCP `bqms`; no fallback, SQLGlot output is a draft only) → dry-run the translated file on MCP `bigquery` (fallback: `bq query --dry_run`, with the go-ahead) |
+| Plan and translate a whole warehouse workload | agent `agents/warehouse-migration-translator` (one case per workload) |
 | Move data | `references/source-change-policy.md` → `bigquery-migration-data-exporter` → `bigquery-migration-data-loader` → `accidental-data-loss-prevention` before any overwrite |
 | Prove migrated tables match the source | `bigquery-migration-validator` → `bigquery-troubleshooting` on mismatches |
 | Anything that would touch the source beyond reading | `references/source-change-policy.md`: name the tier, print the script, the owner applies it |
 | BigQuery cost, partitioning, query performance | `bigquery-optimization` |
 | Find datasets or tables in a project | `discover-assets` |
 | Move a dbt project to BigQuery | `migrating-dbt-project-across-platforms` |
-| Look up a Google Cloud limit or launch stage | MCP `google-docs`, cited by URL |
+| Look up a Google Cloud limit or launch stage | MCP `google-docs`, cited by URL (fallback: `local-web-research`); record the answer in the owning research topic |
 
-Done when you have said the chain in one line before any work:
+Done when you have said the chain in one line before any work. Name an external repository as
+`@<name>`, add the notes home when there is one and the mode (`offline`: code, tests, fixtures; `hosted`: the deployed
+system) when the work is a check or a diagnosis, and write `chain: none` for a one-line fix:
 
-> target `<path>` · chain: `diagnosing-bugs` → `karpathy-guidelines` → `compound-learning`
+> target `@my-repo` (notes: `projects/my-repo-dev`; offline) · chain: `diagnosing-bugs` → `karpathy-guidelines` → `compound-learning`
 
 ## Step 3: Run the chain
 
@@ -123,7 +147,7 @@ suggested commit message, what is not done, and the exact next action.
 
 - Per-step skill lookup: `references/lifecycle-routing.md`
 - What may touch a migration's source: `references/source-change-policy.md`
-- Ownership and layout: `references/folder-structure.md`
+- Ownership and layout: `references/folder-structure.md`, `references/workspace-map.md`
 - Root execution details: `references/root-execution.md`
 - Context budgets and compaction: `references/context-budget.md`
 - Git maintenance: `references/git-maintenance.md`
