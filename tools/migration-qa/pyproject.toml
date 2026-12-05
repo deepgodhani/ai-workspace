@@ -1,0 +1,10 @@
+[project]
+name = "migration-qa"
+version = "0.1.0"
+description = "Offline SQL checks for warehouse-to-BigQuery migration work"
+requires-python = ">=3.11"
+dependencies = ["sqlglot>=30,<31"]
+
+[project.optional-dependencies]
+# Google's Data Validation Tool: live source-vs-target checks. Large; install only when needed.
+dvt = ["google-pso-data-validator"]

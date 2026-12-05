@@ -40,3 +40,8 @@ tools/local-research/uv.lock
 tools/local-research/README.md
 tools/local-research/docker-compose.yml
 docs
+tools/gcp-mcp
+tools/migration-qa/README.md
+tools/migration-qa/pyproject.toml
+tools/migration-qa/uv.lock
+tools/migration-qa/sqlcheck.py

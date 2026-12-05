@@ -126,6 +126,9 @@ blocker, and exact next action. Never claim an unrun check passed.
 
 Read only the reference needed for the current task:
 
+- Which skill to use for a think / plan / build / validate / diagnose /
+  learn step: `references/lifecycle-routing.md`. Check it before acting on
+  such a request and invoke the matching skill.
 - Ownership and layout: `references/folder-structure.md`
 - Root execution details: `references/root-execution.md`
 - Context budgets and compaction: `references/context-budget.md`

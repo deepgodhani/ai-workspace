@@ -351,4 +351,17 @@ describe("ws export-oss", () => {
     }
     assert.ok(!existsSync(join(base, "a")));
   });
+
+  test("a skill copied from a public repository is left out; a skill with a local SOURCE.md is kept", () => {
+    put("_shared/skills/copied/SOURCE.md", "Source: https://github.com/example/skills/tree/abc/copied\nCommit: abc\n");
+    put("_shared/skills/copied/SKILL.md", "# Copied\n");
+    put("_shared/skills/copied/references/a.md", "a\n");
+    put("_shared/skills/own/SOURCE.md", "Written here. Not a Source: https://github.com/ line at line start.\n");
+    put("_shared/skills/own/SKILL.md", "# Own\n");
+    const r = exportOss([dest]);
+    assert.equal(r.code, 0, r.out + r.err);
+    assert.ok(!existsSync(join(dest, "_shared/skills/copied")));
+    assert.ok(existsSync(join(dest, "_shared/skills/own/SKILL.md")));
+    assert.ok(existsSync(join(dest, "_shared/skills/own/SOURCE.md")));
+  });
 });

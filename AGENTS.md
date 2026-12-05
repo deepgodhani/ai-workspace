@@ -13,6 +13,9 @@ one application or Git repository.
 - Read applicable `AGENTS.md` files down to the target before editing.
 - Load compact state and indexes first; open decisions, reports, sessions, raw
   data, `.runtime`, or `inputs` only for a specific need.
+- "Go through <project>" means read `.ai/STATE.md` and `.ai/INDEX.md`, then
+  one file the index names. Never open a file over 20 KB whole: search it and
+  read the matching section. Pointer files in `projects/*.md` may be stale.
 - Preserve existing files and never put credentials in tracked content.
 
 ## Locations

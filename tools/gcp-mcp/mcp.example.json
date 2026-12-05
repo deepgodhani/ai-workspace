@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "bqms": {
+      "type": "http",
+      "url": "https://bigquerymigration.googleapis.com/mcp",
+      "headersHelper": "\"$CLAUDE_PROJECT_DIR/tools/gcp-mcp/headers.sh\"",
+      "timeout": 30000
+    },
+    "bigquery": {
+      "type": "http",
+      "url": "https://bigquery.googleapis.com/mcp",
+      "headersHelper": "\"$CLAUDE_PROJECT_DIR/tools/gcp-mcp/headers.sh\""
+    },
+    "google-docs": {
+      "type": "http",
+      "url": "https://developerknowledge.googleapis.com/mcp",
+      "headersHelper": "\"$CLAUDE_PROJECT_DIR/tools/gcp-mcp/headers.sh\""
+    }
+  }
+}

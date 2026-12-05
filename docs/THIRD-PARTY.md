@@ -18,6 +18,9 @@ only to the files in this repository.
 | Anthropic sandbox-runtime (`srt`) 0.0.78 | Apache-2.0 | OS sandbox for Kiro (and optional for Claude) children in `ws orch` | `npx` at run time, or `srt` on PATH |
 | tokscale | MIT | Read-only token usage from local CLI logs (`bin/token-usage`, `bin/session-report`) | `npx` at run time; never submits data |
 | Claude Code, Kiro, Codex CLI, Gemini CLI | Their vendors' terms | The AI CLIs this workspace is designed for | Installed by you from each vendor |
+| SQLGlot | MIT | Offline SQL parsing and transpile checks in `tools/migration-qa` | `uv sync --project tools/migration-qa` |
+| Google-managed MCP servers (BigQuery Migration Service, BigQuery, Developer Knowledge) | Google Cloud terms | Translation, target checks and current docs, called remotely (`tools/gcp-mcp`) | Your own Google Cloud project and `gcloud` login |
+| Agent skills from public repositories (list and pins in `_shared/skills/VENDORED.md`) | Each skill's own license | Copied into a private workspace with a rules header; **not** part of this repository (`ws export-oss` leaves them out) | Re-created from the pinned commit by you |
 | Firecrawl (optional) | Hosted service | Optional fallback for web research via `bin/firecrawl-mcp-wrapper` | Your own account and API key |
 
 ## Rules for contributors

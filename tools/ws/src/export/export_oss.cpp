@@ -618,6 +618,16 @@ bool skipped(const std::string& rel) {
   return parts.size() >= 4 && parts[0] == "agents" && parts[2] == "cases" && parts[3] != "_template";
 }
 
+// A skill copied from a public repository (its SOURCE.md names the repository) stays out of the
+// export: the framework publishes the pin in VENDORED.md, not a redistributed copy.
+bool vendored_skill(const std::string& ws, const Parts& p) {
+  if (p.size() < 4 || p[0] != "_shared" || p[1] != "skills") return false;
+  const std::string src = ws + "/_shared/skills/" + p[2] + "/SOURCE.md";
+  if (!is_file_follow(src)) return false;
+  const std::string text = "\n" + universal_newlines(read_bytes(src));
+  return text.find("\nSource: https://github.com/") != std::string::npos;
+}
+
 size_t copy_entry(const std::string& ws, const std::string& rel_in, const std::string& stage) {
   const Parts rel_parts = split_parts(rel_in);
   const std::string src = rel_parts.empty() ? ws : ws + "/" + join_parts(rel_parts);
@@ -637,7 +647,7 @@ size_t copy_entry(const std::string& ws, const std::string& rel_in, const std::s
   size_t n = 0;
   for (const Parts& fp : files) {
     const std::string r = join_parts(fp);
-    if (skipped(r)) continue;
+    if (skipped(r) || vendored_skill(ws, fp)) continue;
     const std::string f = ws + "/" + r;
     const std::string dst = stage + "/" + r;
     mkdirs(fs::path(dst).parent_path().string());
