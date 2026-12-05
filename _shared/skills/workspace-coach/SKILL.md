@@ -1,134 +1,128 @@
 ---
 name: workspace-coach
-description: Operates the ~/Workspace root as a low-token control plane for routing, scoped execution, context retrieval, Git hygiene, reusable agents, research, and knowledge.
+description: Front door for any work started at ~/Workspace. Picks the one owning target, builds the chain of skills for the request (think, plan, build, validate, diagnose, migrate, research, learn, close) and loads each skill at its step. Use at the start of a session, and whenever the request changes target or kind.
 ---
 
 # Workspace Coach
 
-Operate from `~/Workspace` without treating it as one repository. The user may
-plan and execute work from the root; commands, edits, tests, and Git operations
-must still be scoped to one owning target.
+`~/Workspace` is a control plane over independent targets, not one repository. You are the conductor: you
+pick the target, name the chain of skills, and load each skill when its step starts. The loaded skills do
+the work; the rules here stay on for all of them.
 
-## Core model
+## Step 1: Activate one target
 
-- Root is the control plane.
-- One project, agent/case, research topic, knowledge area, tool, or shared
-  resource is the primary write target for a task.
-- Other locations are read-only unless the user explicitly authorizes a
-  coordinated multi-target change.
-- Chats are temporary; compact state and Git are persistent memory.
-- Indexes route to detail. Raw evidence is never default context.
+1. Resolve the smallest owning target (table below). `bin/workspace-context <target>` prints its paths,
+   instruction chain and Git root without loading file contents.
+2. Read every applicable `AGENTS.md` down to the target, then its compact state only: `STATE.md`,
+   `TASKS.md`, `INDEX.md` (a case's `STATUS.md` for agent-case work; a topic's `CONTEXT.md` for research).
+3. Inspect Git state when the target belongs to a repository.
+4. If the target's state names a different next action than the request, say so before starting.
 
-## Activate a target
+Done when you can state: target, write scope, the compact files read, and the Git root.
 
-Before substantive work:
+| Work | Target |
+|---|---|
+| Project implementation or analysis | `projects/<name>/`, or an external repository listed in `external-projects.txt` |
+| Repeatable verification | an existing `agents/<agent>/cases/<case>/` (a new run is a new case, not a new agent) |
+| Current external investigation | `research/topics/<topic>/` |
+| Verified reusable conclusion / unverified candidate | `knowledge/` / `knowledge/inbox/` |
+| Reusable workflow, skill or template | `_shared/` |
+| Local infrastructure | `tools/` |
+| Disposable cross-context output | `temp-sessions/<name>/` |
 
-1. Classify the request.
-2. Resolve the smallest owning target.
-3. Read the root contract and every applicable `AGENTS.md` down to that target.
-4. Load only the target's compact startup context.
-5. Identify external read-only context.
-6. Inspect repository Git state when the target belongs to a repository.
-7. Continue from the root using target-scoped paths and command working
-   directories. Do not require the user to change folders.
+New projects, topics and cases come from `bin/new-project`, `bin/new-research`, `bin/new-agent-case`.
 
-Keep this activation envelope internal unless the user asks for it:
+## Step 2: Build the chain
 
-```yaml
-target: relative/path
-type: project|agent-case|research|knowledge|tool|shared|temporary
-write_scope: [relative/path]
-read_scope: [specific paths]
-required_context: [specific compact files]
-conditional_context: [specific files or sections]
-acceptance: [observable outcomes]
-git_root: relative/path|null
-```
+Match the request to a row and take its chain. Trim a step that does not apply; a typo or one-line fix
+needs no chain. A repository that ships its own engineering skill (named in its `AGENTS.md`) goes first in
+any plan, build or review chain. For a request no row fits, pick per step from
+`references/lifecycle-routing.md`.
 
-Use `bin/workspace-context <target>` when target resolution or startup context
-is unclear. It prints paths and Git metadata, not file contents.
+**Any target**
 
-## Minimal context loading
+| Request | Chain |
+|---|---|
+| Continue where the last session stopped | `resume-work` |
+| Rough idea, "should we…", design question | `grilling` → `to-questionnaire` for decisions only someone else can make |
+| Risky or irreversible decision (cutover, contract, apply, data migration) | `doubt-driven-development` → `accidental-data-loss-prevention` if anything is deleted |
+| Plan a feature or slice | (repo skill) → `to-tickets` |
+| Build a feature or slice | (repo skill) → `karpathy-guidelines` + the domain skill → gate in `karpathy-guidelines` §4 → `/code-review` |
+| Broken, failing, flaky, slow, wrong output | `diagnosing-bugs` (+ `bigquery-troubleshooting`, or agent `agents/pipeline-triage` for a failed pipeline run) → `karpathy-guidelines` for the fix → gate → `compound-learning` |
+| "Does it do what the spec says", release readiness | `spec-to-code-compliance` → `supply-chain-risk-auditor` |
+| Review a branch or PR in depth | `/code-review` → `pr-review-toolkit` agents (`silent-failure-hunter`, `pr-test-analyzer`, `type-design-analyzer`) |
+| Review feedback arrived | `receiving-code-review` |
+| Terraform or other infrastructure change | `terraform-style-guide` / `terraform-test` / `refactor-module` → gate → `doubt-driven-development` before any apply |
+| Question that needs current external facts | `local-web-research` inside a research topic |
+| One-off task across several targets | `temp-session` |
+| Writing a skill, `AGENTS.md`, START prompt or `orch --task` | `writing-for-agents` |
+| Work is done | `compound-learning` → `retro` if the session was costly → `handoff` |
+| End of day | `daily-summary` |
 
-Load paths, then conclusions, then detail:
+**Cloud-to-GCP migration tool** (what is installed: `docs/MIGRATION-DEV-ENVIRONMENT.md`)
 
-1. Applicable `AGENTS.md`.
-2. `STATE.md`, `TASKS.md`, and `INDEX.md` when present.
-3. Selected case `STATUS.md` and manifest for agent-case work.
-4. One relevant knowledge note or research `CONTEXT.md`.
-5. Specific decision or report sections found with search.
-6. Raw logs, JSON, exports, datasets, `raw/`, `inputs/`, or `.runtime/` only
-   for a concrete unresolved question.
+| Request | Chain |
+|---|---|
+| Diagnose, audit or assess the whole tool or one part of it | `gcp-migration-tool-diagnosis` (six role passes, 12-area scorecard) → `to-tickets` for the agreed backlog |
+| Assess a source system | `bigquery-migration-metadata-extractor` → `schema-mapping` |
+| Translate SQL, DDL or procedures to BigQuery | `bigquery-migration-sql-translator` (MCP `bqms`) → `tools/migration-qa/sqlcheck.py` → dry-run on MCP `bigquery` |
+| Move data | `references/source-change-policy.md` → `bigquery-migration-data-exporter` → `bigquery-migration-data-loader` → `accidental-data-loss-prevention` before any overwrite |
+| Prove migrated tables match the source | `bigquery-migration-validator` → `bigquery-troubleshooting` on mismatches |
+| Anything that would touch the source beyond reading | `references/source-change-policy.md`: name the tier, print the script, the owner applies it |
+| BigQuery cost, partitioning, query performance | `bigquery-optimization` |
+| Find datasets or tables in a project | `discover-assets` |
+| Move a dbt project to BigQuery | `migrating-dbt-project-across-platforms` |
+| Look up a Google Cloud limit or launch stage | MCP `google-docs`, cited by URL |
 
-Do not automatically read `DECISIONS.md`, session archives, full reports,
-every case, or every project. Search before opening large files. Do not copy
-source material into state files or prompts.
+Done when you have said the chain in one line before any work:
 
-## Task routing
+> target `<path>` · chain: `diagnosing-bugs` → `karpathy-guidelines` → `compound-learning`
 
-- Project implementation or project-specific analysis → `projects/<name>/`
-- Repeatable verification → an existing `agents/<agent>/cases/<case>/`
-- Agent framework changes → `agents/<agent>/`
-- Current external investigation → `research/topics/<topic>/`
-- Verified reusable conclusion → `knowledge/`
-- Unverified candidate → `knowledge/inbox/`
-- Reusable workflow → `_shared/`
-- Local infrastructure → `tools/`
-- Disposable cross-context output → `temp-sessions/<name>/`
-- Parallel work on one repository → `worktrees/`
+## Step 3: Run the chain
 
-Create new projects, topics, and agent cases with the matching script in
-`bin/` (`new-project`, `new-research`, `new-agent-case`). Reuse an existing agent for a new run; create a case, not another
-agent. Reserve database ports in `tools/database-port-registry.yaml`.
+For each step in order:
 
-## Root-scoped execution
+1. Load that step's skill with the Skill tool when the step starts. A skill the Skill tool does not list
+   (switched off in settings) is read from `_shared/skills/<name>/SKILL.md`.
+2. Follow it. Its stop points (a question, a hypothesis to show, a plan to approve) are real stops.
+3. Carry its output into the next step. Say in one line when you drop a step or add one (a bug found
+   while building adds `diagnosing-bugs`).
 
-- Pass the target as the working directory for shell commands.
-- Use `git -C <repo>` for Git.
-- Patch only paths inside the activated write scope.
-- Run tests from the owning repository.
-- Never use the workspace root as an implicit build, test, or Git target.
-- When the user switches targets, close the previous write scope and activate
-  the new one before acting.
+Work that belongs in a repository's own session runs through `bin/orch spawn <target> --task "…"`
+(`--write` for edits in a worktree, `--full` for the repository's own skills and MCP servers), in the
+background, and you use the returned result.
 
-A fresh chat may still be useful to discard accumulated conversation, but it
-can also start at `~/Workspace`; changing directories is not required.
+## Rules for the whole chain
 
-## Git maintenance
+- **One write target.** Every other location is read-only unless the user asks for a coordinated change.
+  Commands run with the target as working directory; Git is always `git -C <repo>`; the workspace root is
+  never a build, test or Git target.
+- **Small context.** Paths, then conclusions, then detail: state and index files first; one decision or
+  report section found by search; raw logs, exports, `raw/`, `inputs/`, `.runtime/` only for a concrete
+  open question. A file over 20 KB is searched, then read by section.
+- **Owner's go-ahead** before any commit, push, branch, worktree or PR change; before any live call to
+  Snowflake, Google Cloud, AWS, a paid API or a model (name the cost); before any overwrite or delete.
+  Multi-agent runs only when the user asks for them.
+- **Evidence.** "Done", "fixed" or "passing" needs the gate in `karpathy-guidelines` §4 and names the mode
+  it was checked in (offline tests, or the hosted run). A check that did not run is reported as "not run".
+  Tests cover edge cases.
+- **Secrets** and `.env` values stay out of chat, state files and tracked content.
+- **Existing tools first.** Before writing a tool, check `_shared/skills/VENDORED.md` and
+  `docs/MIGRATION-DEV-ENVIRONMENT.md` for one that already does the job.
 
-For repository-owned work:
+## Step 4: Finish
 
-1. Inspect branch/status before changes.
-2. Preserve unrelated user changes.
-3. Review diff and untracked files before handoff or commit.
-4. Keep secrets, `.env`, raw inputs, dumps, and generated runtime data out of
-   tracked changes.
-5. Run relevant verification before recommending a checkpoint.
-6. Keep one purpose per commit.
+Update only the owning target: `STATE.md` (status, blocker, exact next action), `TASKS.md` (active and
+next), `DECISIONS.md` (durable decisions only), a dated session note when the evidence is worth keeping.
+Before handoff, review the diff and untracked files for secrets and generated data.
 
-Do not commit, push, rewrite history, discard changes, delete branches, or
-create/remove worktrees unless the user explicitly authorizes that action.
-Report dirty state and the suggested commit message at handoff.
+Report: target, the chain that actually ran, what changed, checks run with results, Git state and a
+suggested commit message, what is not done, and the exact next action.
 
-## Completion
+## References (read only the one the task needs)
 
-Update only the owning target:
-
-- `STATE.md`: current status, blocker, exact next action.
-- `TASKS.md`: active and immediately next work.
-- `DECISIONS.md`: only durable decisions.
-- A dated session note: detailed evidence when useful.
-
-Report outcome, checks actually run, changed files, Git state, remaining
-blocker, and exact next action. Never claim an unrun check passed.
-
-## Conditional references
-
-Read only the reference needed for the current task:
-
-- Which skill to use for a think / plan / build / validate / diagnose /
-  learn step: `references/lifecycle-routing.md`. Check it before acting on
-  such a request and invoke the matching skill.
+- Per-step skill lookup: `references/lifecycle-routing.md`
+- What may touch a migration's source: `references/source-change-policy.md`
 - Ownership and layout: `references/folder-structure.md`
 - Root execution details: `references/root-execution.md`
 - Context budgets and compaction: `references/context-budget.md`
@@ -139,10 +133,3 @@ Read only the reference needed for the current task:
 - Knowledge promotion: `references/knowledge-lifecycle.md`
 - Disposable analysis: `references/temporary-sessions.md`
 - Recovery: `references/troubleshooting.md`
-
-## Safety
-
-Never expose credentials or `.env` values. Never scan the whole workspace
-when an index or target is available. Never present documentation as runtime
-verification, inference as fact, or another project's behavior as universal.
-Preserve valid work and prefer small recoverable changes.

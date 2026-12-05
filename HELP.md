@@ -1,5 +1,7 @@
 # AI Research and Development Workspace — Help Manual
 
+> Current one-page guide (commands, skills, tools, what to say): `docs/WORKSPACE-GUIDE.md`.
+
 This workspace is designed for using multiple AI CLI tools—such as Codex and Claude Code—without depending on one chat session or one model's private memory.
 
 The main principle is:

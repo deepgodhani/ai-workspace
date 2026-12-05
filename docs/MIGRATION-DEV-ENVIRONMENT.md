@@ -24,8 +24,10 @@ list are in `_shared/skills/VENDORED.md`. MCP setup and its rules: `tools/gcp-mc
 
 ## How to use it
 
-Start Claude Code at the workspace root. Say what you want in plain words; the routing table picks the
-skill. Useful openers:
+Start Claude Code at the workspace root. One entry covers everything: start the message with
+`$workspace-coach` (Claude Code: `/workspace-coach`, or the short form `/dev`) followed by the request. It
+picks the target, says the chain of skills in one line, then loads each skill at its step. The chain tables
+are in `_shared/skills/workspace-coach/SKILL.md` Step 2. Useful openers:
 
 | You want | Say |
 |---|---|

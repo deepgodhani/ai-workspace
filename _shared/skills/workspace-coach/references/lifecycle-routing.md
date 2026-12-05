@@ -3,8 +3,8 @@
 Skills rarely load on their own when a request is worded differently from
 their description, so pick the skill here and invoke it with the Skill tool.
 Use the first row that matches. For a typo or a one-line fix, use no skill.
-The user's single entry point is `/dev <request>`, which builds a chain from
-this table and loads each skill at its step.
+Whole chains by request are in `$workspace-coach` Step 2 (`/dev <request>` is
+its short form); this table is the per-step lookup behind them.
 
 | Step | Request sounds like | Skill |
 |---|---|---|
@@ -37,7 +37,11 @@ this table and loads each skill at its step.
 | Learn | the problem is solved; keep it from recurring | `compound-learning` |
 | Learn | what in the setup cost this session effort | `retro` |
 | Learn | writing a skill, AGENTS.md, START prompt or orch `--task` | `writing-for-agents` |
+| Validate | review error handling, test coverage or type design in depth | `pr-review-toolkit` agents |
+| Research | a question that needs current external facts | `local-web-research` in a research topic |
+| Start | continue where the last session stopped | `resume-work` |
 | Close | end, save context, fresh session | `handoff` |
+| Close | end of day | `daily-summary` |
 
 Migration work (a cloud-to-GCP data or pipeline migration tool): what is installed and how to ask for each
 part is in `docs/MIGRATION-DEV-ENVIRONMENT.md`; MCP servers `bqms`, `bigquery`, `google-docs` are set up in

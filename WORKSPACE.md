@@ -1,5 +1,7 @@
 # AI Research and Development Workspace
 
+> Current one-page guide (commands, skills, tools, what to say): `docs/WORKSPACE-GUIDE.md`.
+
 This directory is an organizer, not one large software repository.
 
 ## Layout
