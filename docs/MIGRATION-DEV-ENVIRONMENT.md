@@ -8,7 +8,7 @@ Snowflake, target: BigQuery), and how to ask for each part. Set up 2026-12-05.
 | Layer | What | Where |
 |---|---|---|
 | Routing | A table printed at session start that maps a request to a skill | `_shared/skills/workspace-coach/references/lifecycle-routing.md` |
-| Diagnose | `gcp-migration-tool-diagnosis`: 12-area scorecard with `file:line` evidence and a ranked backlog | `_shared/skills/` |
+| Diagnose | `gcp-migration-tool-diagnosis`: six role passes (software, tool, data, migration, platform, infrastructure), a 12-area scorecard with `file:line` evidence and a ranked backlog | `_shared/skills/` |
 | Translate | `bigquery-migration-sql-translator` + MCP server `bqms` | skill + `.mcp.json` |
 | Assess | `bigquery-migration-metadata-extractor` (Google's dumper: metadata and query logs) | skill |
 | Move | `bigquery-migration-data-exporter` (unload SQL), `bigquery-migration-data-loader` (`bq load`, views) | skills |
@@ -30,6 +30,7 @@ skill. Useful openers:
 | You want | Say |
 |---|---|
 | Diagnose the whole tool | `activate <target>; run the gcp-migration-tool-diagnosis skill, offline mode only` |
+| The same, with one reviewer per role in parallel | `… run the gcp-migration-tool-diagnosis skill, parallel role passes, offline mode only` |
 | Translate SQL | `translate sql/orders_view.sql from Snowflake to BigQuery with bqms, then dry-run it` |
 | Check a folder of SQL without the cloud | `run sqlcheck on <folder> and list what fails` |
 | Assess a source | `plan a metadata extraction for <source> with the metadata extractor skill; show me the commands first` |

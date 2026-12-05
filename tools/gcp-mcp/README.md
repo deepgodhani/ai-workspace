@@ -19,6 +19,9 @@ secret is stored: `headers.sh` prints a one-hour token on each connection.
 3. Copy `mcp.example.json` to `.mcp.json` at the workspace root.
 4. Start Claude Code at the workspace root and approve the project MCP servers when asked. Read
    `headers.sh` first: Claude Code runs it.
+   The helper path in `.mcp.json` is relative (`./tools/gcp-mcp/headers.sh`): it runs from the workspace
+   root. If a server reports an OAuth or "dynamic client registration" error, the helper did not run:
+   check the path, then restart the session.
 5. Prove it with a real call, not the tool list: ask for a translation of
    `SELECT IFF(a > 0, 'y', 'n') FROM t` from Snowflake.
 

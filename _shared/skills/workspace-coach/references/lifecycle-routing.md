@@ -39,6 +39,10 @@ this table and loads each skill at its step.
 | Learn | writing a skill, AGENTS.md, START prompt or orch `--task` | `writing-for-agents` |
 | Close | end, save context, fresh session | `handoff` |
 
+Migration work (a cloud-to-GCP data or pipeline migration tool): what is installed and how to ask for each
+part is in `docs/MIGRATION-DEV-ENVIRONMENT.md`; MCP servers `bqms`, `bigquery`, `google-docs` are set up in
+`tools/gcp-mcp/README.md`.
+
 Every vendored skill carries a "Workspace rules" block that overrides its
 upstream text, a `SOURCE.md` with the pinned commit and licence, and a
 `LICENSE`. The list and the update procedure are in

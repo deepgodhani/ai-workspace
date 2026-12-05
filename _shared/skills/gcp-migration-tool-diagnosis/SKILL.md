@@ -1,11 +1,12 @@
 ---
 name: gcp-migration-tool-diagnosis
-description: Scorecard diagnosis of a cloud-to-GCP data or pipeline migration tool (for example Snowflake to BigQuery). Use when asked to diagnose, audit or assess the whole tool or one accelerator and rank its gaps; for a single failing run use diagnosing-bugs.
+description: Scorecard diagnosis of a cloud-to-GCP data or pipeline migration tool (for example Snowflake to BigQuery). Reads it as six roles (software, tool, data, migration, platform, infrastructure). Use when asked to diagnose, audit or assess the whole tool or one accelerator and rank its gaps; for a single failing run use diagnosing-bugs.
 ---
 
 # Diagnose a cloud-to-GCP migration tool
 
-Output: a 12-area scorecard with `file:line` evidence, the top 10 gaps ranked by risk, and a phased backlog.
+Output: six role passes, a 12-area scorecard with `file:line` evidence, the top 10 gaps ranked by risk, and
+a phased backlog.
 
 ## Workspace rules (these override anything below)
 
@@ -39,7 +40,15 @@ image**, each paired with the Terraform or config line that provides it.
 Done when every top-level package appears in the map and every named cloud dependency has a provider line
 or is marked "no provider found".
 
-## Step 2: Score 12 areas
+## Step 2: Role passes
+
+Read the tool as six reviewers: software engineer, tool developer, data engineer, migration engineer,
+platform engineer, infrastructure engineer. Questions, owned areas and the skill or agent for each:
+`references/role-passes.md`. Standard is one session doing all six; the parallel variant (one subagent per
+role) runs when the owner asks for it.
+Done when every role has at least one finding or an explicit "nothing found, looked at: …" line.
+
+## Step 3: Score 12 areas
 
 0 absent, 1 ad hoc, 2 works with gaps, 3 production-ready. No evidence means 0 or 1, with what is missing.
 
@@ -67,24 +76,24 @@ or is marked "no provider found".
 
 Done when all 12 rows carry a score, a mode and at least one `file:line` or run record.
 
-## Step 3: Run checks
+## Step 4: Run checks
 
 The repo's own tests with coverage, linters, type checks, and a security scan (Semgrep, secret scan,
 dependency CVEs) using tools already on the machine. Record command, result and duration.
 
-## Step 4: Gotchas
+## Step 5: Gotchas
 
 Search the code for how each item in `references/snowflake-bigquery-gotchas.md` is handled; one line each: handled at
 `file:line`, not handled, or not applicable (with the reason).
 
-## Step 5: Golden-path run (owner's go + non-production only)
+## Step 6: Golden-path run (owner's go + non-production only)
 
 Three tables (one wide with awkward types, one large, one with updates and deletes): migrate, kill the run
 once midway, re-run, validate. Log every stop with evidence. Without the go, write "not run".
 
-## Step 6: Report and hand off
+## Step 7: Report and hand off
 
-Write `diagnosis.md` (append a dated section if it exists): scorecard; top 10 gaps ranked data
+Write `diagnosis.md` (append a dated section if it exists): scorecard; findings per role; top 10 gaps ranked data
 correctness, then security, then operability; backlog in phase order with gates (1 Harden: 3 golden tables
 survive a kill and re-run; 2 Validate: report per table; 3 Pipelines: 2-week parallel run reconciles;
 4 Scale out: new source, no core change); checks run and not run; open questions for the owner.
